@@ -74,7 +74,8 @@ window.MajsterAI = {
       if (!res.ok) throw new Error("Brak połączenia z serwerem AI");
       const dane = await res.json();
 
-      // Pobranie 1 kredytu po udanym odczycie
+            statusEl.textContent = "Błąd AI: " + err.message;
+
       StanAplikacji.kredyty -= 1;
       localStorage.setItem("majsterlicz_kredyty_v1", StanAplikacji.kredyty);
       odswiezSaldoUI();
