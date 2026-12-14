@@ -27,7 +27,8 @@ const server = http.createServer(async (req, res) => {
           return res.end(JSON.stringify({ error: "Brak klucza OPENAI_API_KEY na Railway" }));
         }
 
-        const aiRes = await fetch("https://openai.com", {
+                const aiRes = await fetch("https://openai.com", {
+
           method: "POST",
           headers: {
             "Content-Type": "application/json",
