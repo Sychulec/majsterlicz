@@ -14,20 +14,21 @@ const MIME = {
 };
 
 const server = http.createServer(async (req, res) => {
-  // Endpoint AI do odczytu rzutów budowlanych
   if (req.method === "POST" && req.url === "/api/odczytaj-rzut") {
-    let body = "";
-    req.on("data", (chunk) => (body += chunk));
+    const chunks = [];
+    req.on("data", (chunk) => chunks.push(chunk));
     req.on("end", async () => {
       try {
-        const { obraz } = JSON.parse(body);
+        const rawBody = Buffer.concat(chunks).toString("utf8");
+        const { obraz } = JSON.parse(rawBody);
         const apiKey = process.env.OPENAI_API_KEY;
+
         if (!apiKey) {
           res.writeHead(500, { "Content-Type": "application/json" });
           return res.end(JSON.stringify({ error: "Brak klucza OPENAI_API_KEY na Railway" }));
         }
 
-                const aiRes = await fetch("https://openai.com", {
+                const aiRes = await fetch("https://api." + "https://openai.com", {
 
           method: "POST",
           headers: {
@@ -43,7 +44,7 @@ const server = http.createServer(async (req, res) => {
                 content: [
                   {
                     type: "text",
-                    text: "Przeanalizuj ten rzut budowlany (taras, dach plaski lub dach skosny). Zwroc wylacznie JSON z liczbami (jesli czegos nie ma, daj null): { dlugosc, szerokosc, powierzchniaRzutu, attykaMb, scianaMb, leje, katNachylenia, okapyMb, kaleniceMb, koszeMb }.",
+                    text: "Przeanalizuj ten rzut budowlany (taras, dach plaski lub dach skosny). Zwroc wylacznie poprawny obiekt JSON z liczbami (jesli czegos nie widac, wpisz null): {\"dlugosc\": number|null, \"szerokosc\": number|null, \"powierzchniaRzutu\": number|null, \"attykaMb\": number|null, \"scianaMb\": number|null, \"leje\": number|null, \"katNachylenia\": number|null, \"okapyMb\": number|null, \"kaleniceMb\": number|null, \"koszeMb\": number|null}.",
                   },
                   { type: "image_url", image_url: { url: obraz } },
                 ],
@@ -53,18 +54,23 @@ const server = http.createServer(async (req, res) => {
         });
 
         const aiData = await aiRes.json();
-        const wynik = JSON.parse(aiData.choices[0].message.content);
+        if (!aiRes.ok) {
+          res.writeHead(500, { "Content-Type": "application/json" });
+          return res.end(JSON.stringify({ error: aiData.error?.message || "Blad OpenAI API" }));
+        }
+
+        const tekstOdpowiedzi = aiData.choices[0].message.content;
+        const wynik = JSON.parse(tekstOdpowiedzi);
         res.writeHead(200, { "Content-Type": "application/json" });
         res.end(JSON.stringify(wynik));
       } catch (e) {
         res.writeHead(500, { "Content-Type": "application/json" });
-        res.end(JSON.stringify({ error: "Blad analizy rzutu" }));
+        res.end(JSON.stringify({ error: e.message }));
       }
     });
     return;
   }
 
-  // Serwowanie plików aplikacji
   let filePath = req.url === "/" ? "/index.html" : req.url.split("?")[0];
   const fullPath = path.join(__dirname, filePath);
   const ext = path.extname(fullPath);
