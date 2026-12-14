@@ -71,16 +71,13 @@ window.MajsterAI = {
         }),
       });
 
-      if (!res.ok) throw new Error("Brak połączenia z serwerem AI");
       const dane = await res.json();
-
-            statusEl.textContent = "Błąd AI: " + err.message;
+      if (!res.ok) throw new Error(dane.error || "Błąd połączenia z serwerem AI");
 
       StanAplikacji.kredyty -= 1;
       localStorage.setItem("majsterlicz_kredyty_v1", StanAplikacji.kredyty);
       odswiezSaldoUI();
 
-      // Wpisanie odczytanych wymiarów do aktywnego formularza
       if (StanAplikacji.aktywnyModulId === "dach-plaski") {
         if (dane.dlugosc) document.getElementById("dp-dl").value = dane.dlugosc;
         if (dane.szerokosc) document.getElementById("dp-sz").value = dane.szerokosc;
@@ -101,7 +98,7 @@ window.MajsterAI = {
       przeliczAktywnyModul();
       statusEl.textContent = "Gotowe! Wymiary z rzutu wpisane — sprawdź je poniżej przed pobraniem PDF.";
     } catch (err) {
-      statusEl.textContent = "Podgląd rzutu aktywny (aby włączyć automatyczny odczyt AI, dodaj klucz API na Railway).";
+      statusEl.textContent = "Błąd AI: " + err.message;
     } finally {
       btn.disabled = false;
     }
