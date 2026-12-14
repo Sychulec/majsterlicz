@@ -5,93 +5,89 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MajsterLicz — Szybkie Kosztorysy Budowlane</title>
   <meta name="theme-color" content="#0a0a0a" />
-  <script src="https://tailwindcss.com"></script>
+  <link rel="stylesheet" href="style.css" />
   <script src="https://cloudflare.com"></script>
   <script src="https://cloudflare.com"></script>
   <script>
     window.MajsterModuly = {};
   </script>
 </head>
-<body class="bg-neutral-950 text-neutral-100 min-h-screen font-sans pb-16">
-  <div id="app" class="max-w-5xl mx-auto p-4 space-y-5">
-    <header class="bg-neutral-900 border border-neutral-800 p-4 rounded-2xl flex flex-wrap justify-between items-center gap-3">
+<body>
+  <div id="app">
+    <header>
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-lime-400 text-neutral-950 font-black text-lg flex items-center justify-center">ML</div>
+        <div class="w-10">ML</div>
         <div>
-          <h1 class="text-xl font-extrabold tracking-tight">Majster<span class="text-lime-400">Licz</span></h1>
-          <p class="text-xs text-neutral-400">Wycena robocizny i lista materiałów PDF</p>
+          <h1>Majster<span>Licz</span></h1>
+          <p>Wycena robocizny i lista materiałów PDF</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
-        <span id="saldo-kredytow" class="px-3 py-1.5 rounded-xl bg-lime-400/15 border border-lime-400/40 text-lime-400 text-sm font-bold">
-          Saldo: 2 kredyty
-        </span>
-        <button onclick="otworzModalDoladowania()" class="bg-lime-400 hover:bg-lime-300 text-neutral-950 font-bold text-sm px-3.5 py-1.5 rounded-xl">
-          + BLIK / Kod
-        </button>
+        <span id="saldo-kredytow">Saldo: 2 kredyty</span>
+        <button onclick="otworzModalDoladowania()" class="bg-lime-400">+ BLIK / Kod</button>
       </div>
     </header>
 
-    <nav id="lista-modulow" class="grid grid-cols-2 md:grid-cols-4 gap-3"></nav>
+    <nav id="lista-modulow"></nav>
 
-    <section class="bg-neutral-900 border border-neutral-800 p-4 rounded-2xl space-y-4">
-      <div class="flex flex-wrap gap-2">
-        <button id="btn-tryb-robocizna" onclick="ustawTryb(false)" class="flex-1 py-2.5 px-3 rounded-xl font-bold text-sm bg-lime-400 text-neutral-950">
+    <section class="space-y-4">
+      <div class="flex gap-2">
+        <button id="btn-tryb-robocizna" onclick="ustawTryb(false)" class="bg-lime-400" style="flex:1">
           Tylko moja robocizna
         </button>
-        <button id="btn-tryb-kompleks" onclick="ustawTryb(true)" class="flex-1 py-2.5 px-3 rounded-xl font-bold text-sm bg-neutral-950 text-neutral-300 border border-neutral-800">
+        <button id="btn-tryb-kompleks" onclick="ustawTryb(true)" style="flex:1">
           Robocizna + materiał z hurtowni
         </button>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div class="grid grid-cols-3">
         <div>
-          <label class="text-xs text-neutral-400 font-semibold">Twoja firma (na PDF)</label>
-          <input id="firma-nazwa" type="text" placeholder="Np. Dekarstwo Jan Kowalski" class="w-full bg-neutral-950 border border-neutral-800 rounded-xl p-2 text-sm mt-1" />
+          <label>Twoja firma (na PDF)</label>
+          <input id="firma-nazwa" type="text" placeholder="Np. Dekarstwo Jan Kowalski" />
         </div>
         <div>
-          <label class="text-xs text-neutral-400 font-semibold">Twój telefon (na PDF)</label>
-          <input id="firma-tel" type="text" placeholder="500 600 700" class="w-full bg-neutral-950 border border-neutral-800 rounded-xl p-2 text-sm mt-1" />
+          <label>Twój telefon (na PDF)</label>
+          <input id="firma-tel" type="text" placeholder="500 600 700" />
         </div>
         <div>
-          <label class="text-xs text-neutral-400 font-semibold">Klient / Nazwa budowy</label>
-          <input id="klient-nazwa" type="text" value="Dach plaski / Taras" class="w-full bg-neutral-950 border border-neutral-800 rounded-xl p-2 text-sm mt-1" />
+          <label>Klient / Nazwa budowy</label>
+          <input id="klient-nazwa" type="text" value="Dach plaski / Taras" />
         </div>
       </div>
 
-      <div id="pole-material-hurtownia" class="hidden bg-neutral-950 border border-lime-400/40 p-3 rounded-xl flex justify-between items-center">
-        <span class="text-sm font-semibold text-lime-400">Kwota materiału wg wyceny hurtowni (zł netto):</span>
-        <input id="kwota-materialu" type="number" value="0" oninput="przeliczAktywnyModul()" class="w-32 bg-neutral-900 border border-neutral-700 rounded-lg p-1.5 text-right font-bold text-lime-400" />
+      <div id="pole-material-hurtownia" class="hidden flex justify-between items-center" style="background:#0a0a0a; padding:12px; border-radius:12px; border:1px solid #a3e635;">
+        <span style="color:#a3e635; font-weight:700;">Kwota materiału wg wyceny hurtowni (zł netto):</span>
+        <input id="kwota-materialu" type="number" value="0" oninput="przeliczAktywnyModul()" class="w-24" />
       </div>
     </section>
 
     <div id="kontener-modulu"></div>
 
-    <section class="bg-neutral-900 border border-neutral-800 p-4 rounded-2xl space-y-3">
+    <section class="space-y-3">
       <div class="flex justify-between items-center">
-        <h3 class="font-bold text-sm text-lime-400">+ Dodatkowe prace własne (rubryki ręczne)</h3>
-        <button onclick="zapiszCennikLokalnie()" class="text-xs bg-neutral-800 hover:bg-neutral-700 px-3 py-1.5 rounded-lg text-lime-400 font-semibold">
-          Zapisz mój cennik na stałe
-        </button>
+        <h3 style="margin:0; border:0;">+ Dodatkowe prace własne (rubryki ręczne)</h3>
+        <button onclick="zapiszCennikLokalnie()" style="color:#a3e635;">Zapisz mój cennik na stałe</button>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-5 gap-2">
-        <input id="wlasna-nazwa" type="text" placeholder="Np. Wynajem podnośnika / Demontaż" class="md:col-span-2 bg-neutral-950 border border-neutral-800 rounded-xl p-2 text-sm" />
-        <input id="wlasna-ilosc" type="number" value="1" class="bg-neutral-950 border border-neutral-800 rounded-xl p-2 text-sm" />
-        <select id="wlasna-jedn" class="bg-neutral-950 border border-neutral-800 rounded-xl p-2 text-sm">
-          <option value="szt.">szt.</option>
-          <option value="m²">m²</option>
-          <option value="mb">mb</option>
-          <option value="godz.">godz.</option>
-        </select>
+      <div class="grid grid-cols-3">
+        <input id="wlasna-nazwa" type="text" placeholder="Np. Wynajem podnośnika / Demontaż" />
         <div class="flex gap-2">
-          <input id="wlasna-stawka" type="number" placeholder="Cena zł" class="w-full bg-neutral-950 border border-neutral-800 rounded-xl p-2 text-sm text-right" />
-          <button onclick="dodajWlasnaPozycje()" class="bg-lime-400 text-neutral-950 font-bold px-3 rounded-xl text-sm">+</button>
+          <input id="wlasna-ilosc" type="number" value="1" />
+          <select id="wlasna-jedn">
+            <option value="szt.">szt.</option>
+            <option value="m²">m²</option>
+            <option value="mb">mb</option>
+            <option value="godz.">godz.</option>
+          </select>
+        </div>
+        <div class="flex gap-2">
+          <input id="wlasna-stawka" type="number" placeholder="Cena zł" />
+          <button onclick="dodajWlasnaPozycje()" class="bg-lime-400">+</button>
         </div>
       </div>
-      <ul id="lista-wlasnych" class="text-xs space-y-1 text-neutral-300"></ul>
+      <ul id="lista-wlasnych"></ul>
     </section>
 
-    <section id="sekcja-wynikow" class="bg-neutral-900 border border-neutral-800 p-5 rounded-2xl space-y-4"></section>
+    <section id="sekcja-wynikow" class="space-y-4"></section>
   </div>
 
   <script src="moduly/modul-pdf.js"></script>
