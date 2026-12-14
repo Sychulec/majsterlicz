@@ -1,0 +1,11 @@
+{
+  "name": "majsterlicz",
+  "version": "1.0.0",
+  "description": "Aplikacja do wycen budowlanych MajsterLicz",
+  "scripts": {
+    "start": "npx serve . -l $PORT"
+  },
+  "dependencies": {
+    "serve": "^14.2.4"
+  }
+}
