@@ -18,7 +18,7 @@ function zapytajOpenAI(apiKey, payloadString) {
   return new Promise((resolve, reject) => {
     const req = https.request(
       {
-        hostname: "https://openai.com",
+        hostname: "api." + "openai.com",
         path: "/v1/chat/completions",
         method: "POST",
         headers: {
@@ -89,30 +89,6 @@ const server = http.createServer(async (req, res) => {
 
         res.writeHead(200, { "Content-Type": "application/json" });
         res.end(JSON.stringify(wynik));
-      } catch (e) {
-        res.writeHead(500, { "Content-Type": "application/json" });
-        res.end(JSON.stringify({ error: e.message }));
-      }
-    });
-    return;
-  }
-
-  let filePath = req.url === "/" ? "/index.html" : req.url.split("?")[0];
-  const fullPath = path.join(__dirname, filePath);
-  const ext = path.extname(fullPath);
-
-  fs.readFile(fullPath, (err, content) => {
-    if (err) {
-      res.writeHead(404);
-      return res.end("Nie znaleziono pliku");
-    }
-    res.writeHead(200, { "Content-Type": MIME[ext] || "application/octet-stream" });
-    res.end(content);
-  });
-});
-
-server.listen(PORT, () => console.log("MajsterLicz dziala na porcie " + PORT));
-
       } catch (e) {
         res.writeHead(500, { "Content-Type": "application/json" });
         res.end(JSON.stringify({ error: e.message }));
