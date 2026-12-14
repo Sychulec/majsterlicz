@@ -3,9 +3,12 @@
   "version": "1.0.0",
   "description": "Aplikacja do wycen budowlanych MajsterLicz",
   "scripts": {
-    "start": "npx serve . -l $PORT"
+    "build": "mkdir -p libs && cp node_modules/jspdf/dist/jspdf.umd.min.js libs/ && cp node_modules/jspdf-autotable/dist/jspdf.plugin.autotable.min.js libs/",
+    "start": "npm run build && npx serve . -l $PORT"
   },
   "dependencies": {
+    "jspdf": "^2.5.2",
+    "jspdf-autotable": "^3.8.4",
     "serve": "^14.2.4"
   }
 }
