@@ -28,7 +28,7 @@ window.MajsterModuly["elewacje"] = {
 
           <div class="space-y-3" style="border-top:1px solid #22262c; padding-top:12px;">
             <div>
-              <div class="flex justify-between"><span>Grubość styropianu elewacji:</span><strong id="el-styro-txt" style="color:#b4f02e;">20 cm</strong></div>
+              <div class="flex justify-between"><span>Grubość styropianu:</span><strong id="el-styro-txt" style="color:#b4f02e;">20 cm</strong></div>
               <input id="el-styro-cm" type="range" min="10" max="30" step="2" value="20" oninput="document.getElementById('el-styro-txt').textContent=this.value+' cm'; przeliczAktywnyModul()">
             </div>
             <div>
@@ -36,30 +36,29 @@ window.MajsterModuly["elewacje"] = {
               <input id="el-kolki-m2" type="range" min="4" max="10" step="1" value="6" oninput="document.getElementById('el-kolki-txt').textContent=this.value+' szt./m²'; przeliczAktywnyModul()">
             </div>
             <div>
-              <div class="flex justify-between"><span>Zapas na docinki i odpad:</span><strong id="el-odpad-txt" style="color:#b4f02e;">8%</strong></div>
+              <div class="flex justify-between"><span>Zapas na odpad:</span><strong id="el-odpad-txt" style="color:#b4f02e;">8%</strong></div>
               <input id="el-odpad" type="range" min="5" max="15" step="1" value="8" oninput="document.getElementById('el-odpad-txt').textContent=this.value+'%'; przeliczAktywnyModul()">
             </div>
           </div>
 
           <div class="space-y-2 text-sm" style="border-top:1px solid #22262c; padding-top:12px;">
-            <label class="flex items-center gap-2"><input id="el-rob-ocieplenie" type="checkbox" checked onchange="przeliczAktywnyModul()"> Kompleksowe ocieplenie (styropian + kołki + 2x klej + siatka + grunt + tynk)</label>
-            <label class="flex items-center gap-2"><input id="el-rob-glify" type="checkbox" checked onchange="przeliczAktywnyModul()"> Obróbka glifów okiennych (styro 2-3 cm + listwy APU + narożniki)</label>
-            <label class="flex items-center gap-2"><input id="el-rob-cokol" type="checkbox" checked onchange="przeliczAktywnyModul()"> Ocieplenie i tynk cokołu (XPS + tynk mozaikowy)</label>
+            <label class="flex items-center gap-2"><input id="el-rob-ocieplenie" type="checkbox" checked onchange="przeliczAktywnyModul()"> Kompleksowe ocieplenie (styro + kołki + 2x klej + siatka + tynk)</label>
+            <label class="flex items-center gap-2"><input id="el-rob-glify" type="checkbox" checked onchange="przeliczAktywnyModul()"> Obróbka glifów okiennych (listwy APU + narożniki)</label>
+            <label class="flex items-center gap-2"><input id="el-rob-cokol" type="checkbox" checked onchange="przeliczAktywnyModul()"> Ocieplenie i tynk cokołu (XPS + mozaika)</label>
           </div>
         </section>
 
         <section class="space-y-2 text-sm">
           <h2>2. Twój cennik robocizny (zł)</h2>
-          <div class="pole-wiersz"><span>Ocieplenie komplet na gotowo (zł/m²)</span><input id="c-el-komplet" type="number" value="${c.ocieplenieKompletM2}" oninput="przeliczAktywnyModul()" class="w-24"></div>
-          <div class="pole-wiersz"><span>Cokół komplet z mozaiką (zł/m²)</span><input id="c-el-cokol" type="number" value="${c.cokolM2}" oninput="przeliczAktywnyModul()" class="w-24"></div>
-          <div class="pole-wiersz"><span>Obróbka glifów / ościeży (zł/mb)</span><input id="c-el-glify" type="number" value="${c.glifyMb}" oninput="przeliczAktywnyModul()" class="w-24"></div>
-          <div class="pole-wiersz"><span>Montaż parapetów zewnętrznych (zł/mb)</span><input id="c-el-parapety" type="number" value="${c.parapetyMb}" oninput="przeliczAktywnyModul()" class="w-24"></div>
-          <div class="pole-wiersz"><span>Montaż podbitki dachowej (zł/mb)</span><input id="c-el-podbitka" type="number" value="${c.podbitkaMb}" oninput="przeliczAktywnyModul()" class="w-24"></div>
+          <div class="pole-wiersz"><span>Ocieplenie komplet (zł/m²)</span><input id="c-el-komplet" type="number" value="${c.ocieplenieKompletM2}" oninput="przeliczAktywnyModul()" class="w-24"></div>
+          <div class="pole-wiersz"><span>Cokół z mozaiką (zł/m²)</span><input id="c-el-cokol" type="number" value="${c.cokolM2}" oninput="przeliczAktywnyModul()" class="w-24"></div>
+          <div class="pole-wiersz"><span>Obróbka glifów (zł/mb)</span><input id="c-el-glify" type="number" value="${c.glifyMb}" oninput="przeliczAktywnyModul()" class="w-24"></div>
+          <div class="pole-wiersz"><span>Parapety zewnętrzne (zł/mb)</span><input id="c-el-parapety" type="number" value="${c.parapetyMb}" oninput="przeliczAktywnyModul()" class="w-24"></div>
+          <div class="pole-wiersz"><span>Podbitka dachowa (zł/mb)</span><input id="c-el-podbitka" type="number" value="${c.podbitkaMb}" oninput="przeliczAktywnyModul()" class="w-24"></div>
         </section>
       </div>
     `;
   },
-
   pobierzAktualnyCennik() {
     return {
       el_ocieplenieKompletM2: Number(document.getElementById("c-el-komplet").value),
@@ -94,10 +93,10 @@ window.MajsterModuly["elewacje"] = {
 
     const pozycjeRobocizny = [];
     if (robOcieplenie && scianyNetto > 0) {
-      pozycjeRobocizny.push({ nazwa: "Ocieplenie elewacji komplet (styro " + styroCm + " cm + siatka + tynk)", ilosc: scianyNetto, jednostka: "m²", stawka: c.el_ocieplenieKompletM2, wartosc: Number((scianyNetto * c.el_ocieplenieKompletM2).toFixed(2)) });
+      pozycjeRobocizny.push({ nazwa: "Ocieplenie elewacji komplet (" + styroCm + " cm)", ilosc: scianyNetto, jednostka: "m²", stawka: c.el_ocieplenieKompletM2, wartosc: Number((scianyNetto * c.el_ocieplenieKompletM2).toFixed(2)) });
     }
     if (robCokol && cokolM2 > 0) {
-      pozycjeRobocizny.push({ nazwa: "Ocieplenie cokołu XPS + tynk mozaikowy", ilosc: cokolM2, jednostka: "m²", stawka: c.el_cokolM2, wartosc: Number((cokolM2 * c.el_cokolM2).toFixed(2)) });
+      pozycjeRobocizny.push({ nazwa: "Ocieplenie cokolu XPS + tynk mozaikowy", ilosc: cokolM2, jednostka: "m²", stawka: c.el_cokolM2, wartosc: Number((cokolM2 * c.el_cokolM2).toFixed(2)) });
     }
     if (robGlify && glifyMb > 0) {
       pozycjeRobocizny.push({ nazwa: "Obrobka glifow okiennych i drzwiowych", ilosc: glifyMb, jednostka: "mb", stawka: c.el_glifyMb, wartosc: Number((glifyMb * c.el_glifyMb).toFixed(2)) });
@@ -111,23 +110,33 @@ window.MajsterModuly["elewacje"] = {
 
     const materialy = [];
     if (robOcieplenie && scianyNetto > 0) {
-      const m3Styro = scianyNetto * (styroCm / 100) * mnoznikOdpad;
-      materialy.push({ nazwa: "Styropian fasadowy " + styroCm + " cm (paczka 0,3 m³)", ilosc: Math.ceil(m3Styro / 0.3), jednostka: "paczka" });
-      const kgKleju = (scianyNetto * 9 + glifyMb * 1.5) * 1.05;
-      materialy.push({ nazwa: "Zaprawa klejowa do styropianu i siatki (worek 25 kg)", ilosc: Math.ceil(kgKleju / 25), jednostka: "worek" });
-      const powSiatki = scianyNetto + glifyMb * 0.25;
-      materialy.push({ nazwa: "Siatka elewacyjna z wlokna szklanego (rolka 50 m²)", ilosc: Math.ceil(powSiatki / 45), jednostka: "rolka" });
-      materialy.push({ nazwa: "Kolki elewacyjne z trzpieniem (" + kolkiNaM2 + " szt./m² + 5% zapasu)", ilosc: Math.ceil(scianyNetto * kolkiNaM2 * 1.05), jednostka: "szt." });
+      materialy.push({ nazwa: "Styropian fasadowy " + styroCm + " cm (paczka 0,3 m³)", ilosc: Math.ceil((scianyNetto * (styroCm / 100) * mnoznikOdpad) / 0.3), jednostka: "paczka" });
+      materialy.push({ nazwa: "Zaprawa klejowa do styropianu i siatki (worek 25 kg)", ilosc: Math.ceil(((scianyNetto * 9 + glifyMb * 1.5) * 1.05) / 25), jednostka: "worek" });
+      materialy.push({ nazwa: "Siatka elewacyjna (rolka 50 m² -> realnie 45 m²)", ilosc: Math.ceil((scianyNetto + glifyMb * 0.25) / 45), jednostka: "rolka" });
+      materialy.push({ nazwa: "Kolki elewacyjne (" + kolkiNaM2 + " szt./m² + 5%)", ilosc: Math.ceil(scianyNetto * kolkiNaM2 * 1.05), jednostka: "szt." });
       if (startMb > 0) {
-        materialy.push({ nazwa: "Listwa startowa cokolowa + laczniki (odcinki 2,5 mb)", ilosc: Math.ceil((startMb * 1.05) / 2.5), jednostka: "szt." });
+        materialy.push({ nazwa: "Listwa startowa cokolowa (odcinki 2,5 mb)", ilosc: Math.ceil((startMb * 1.05) / 2.5), jednostka: "szt." });
       }
-      const laczneNarozniki = naroznikiMb + glifyMb;
-      if (laczneNarozniki > 0) {
-        materialy.push({ nazwa: "Naroznik aluminiowy / PVC z siatka (odcinki 2,5 mb)", ilosc: Math.ceil((laczneNarozniki * 1.08) / 2.5), jednostka: "szt." });
+      if (naroznikiMb + glifyMb > 0) {
+        materialy.push({ nazwa: "Naroznik z siatka (odcinki 2,5 mb)", ilosc: Math.ceil(((naroznikiMb + glifyMb) * 1.08) / 2.5), jednostka: "szt." });
       }
       if (robGlify && glifyMb > 0) {
-        materialy.push({ nazwa: "Listwa przyokienna dylatacyjna APU (odcinki 2,4 mb)", ilosc: Math.ceil((glifyMb * 1.05) / 2.4), jednostka: "szt." });
+        materialy.push({ nazwa: "Listwa przyokienna APU (odcinki 2,4 mb)", ilosc: Math.ceil((glifyMb * 1.05) / 2.4), jednostka: "szt." });
         materialy.push({ nazwa: "Styropian na glify 2-3 cm (paczka 0,3 m³)", ilosc: Math.max(1, Math.ceil((glifyMb * 0.2 * 0.03) / 0.3)), jednostka: "paczka" });
       }
       const powTynku = scianyNetto + glifyMb * 0.2;
       materialy.push({ nazwa: "Grunt kwarcowy pod tynk (wiadro 15 kg)", ilosc: Math.max(1, Math.ceil((powTynku * 0.3) / 15)), jednostka: "wiadro" });
+      materialy.push({ nazwa: "Tynk elewacyjny 1,5 mm (wiadro 25 kg)", ilosc: Math.ceil((powTynku * 2.5 * 1.05) / 25), jednostka: "wiadro" });
+    }
+    if (robCokol && cokolM2 > 0) {
+      materialy.push({ nazwa: "Styrodur XPS na cokol (paczka 0,3 m³)", ilosc: Math.ceil((cokolM2 * 0.15 * 1.08) / 0.3), jednostka: "paczka" });
+      materialy.push({ nazwa: "Tynk mozaikowy na cokol (wiadro 25 kg)", ilosc: Math.ceil((cokolM2 * 4 * 1.05) / 25), jednostka: "wiadro" });
+    }
+
+    return {
+      opisObiektu: "Elewacja " + scianyNetto + " m² netto (" + styroCm + " cm) + glify " + glifyMb + " mb",
+      pozycjeRobocizny: pozycjeRobocizny,
+      materialy: materialy,
+    };
+  },
+};
