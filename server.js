@@ -66,24 +66,33 @@ const server = http.createServer(async (req, res) => {
           return res.end(JSON.stringify({ error: "Brak klucza OPENAI_API_KEY na Railway" }));
         }
 
+        const promptText =
+          "Jestes precyzyjnym kosztorysantem budowlanym. Przeanalizuj rzut techniczny i rozroznij poszczegolne rodzaje wymiarow: " +
+          "1. JEDNOSTKI: Liczby calkowite (np. 1265, 804, 540) to CENTYMETRY -> podziel je przez 100, aby uzyskac METRY (np. 12.65). Liczby z kropka/przecinkiem (np. 8.04) to METRY. " +
+          "2. ROZROZNIANIE WYMIAROW: " +
+          "- dlugosc i szerokosc: zewnetrzne wymiary obrysu obiektu w metrach. " +
+          "- powierzchniaRzutu: realna powierzchnia w m2 (jesli ksztalt jest nieregularny, odejmij wciecia/tarasy). " +
+          "- attykaMb (dla dachu plaskiego): calkowity obwod zewnetrzny murkow ogniowych po wszystkich zalamaniach w metrach. " +
+          "- scianaMb: wpisz 0 dla dachu wolnostojacego (tylko przy malym tarasie przylegajacym jednym bokiem wpisz dlugosc sciany). " +
+          "- okapyMb (dla dachu skosnego): laczna dlugosc krawedzi z rynnami w metrach. " +
+          "- kaleniceMb: laczna dlugosc grzbietow i kalenic w metrach. " +
+          "- liczbaKominow: policz wszystkie kominy, kominki wentylacyjne (np. K1, K2) i wylazy dachowe (np. EI30) oraz wpisz ich laczna powierzchnie w powKominow (np. 1.2). " +
+          "- leje: policz wpusty dachowe/attykowe (WA) i rzygacze (RP). " +
+          'Zwroc wylacznie obiekt JSON: {"typDachu": "dach-plaski"|"dach-skosny", "dlugosc": number|null, "szerokosc": number|null, "powierzchniaRzutu": number|null, "attykaMb": number|null, "scianaMb": number, "liczbaKominow": number, "powKominow": number, "leje": number, "katNachylenia": number|null, "okapyMb": number|null, "kaleniceMb": number|null, "koszeMb": number|null}.';
+
         const payload = JSON.stringify({
-                const payload = JSON.stringify({
           model: "gpt-4o",
           response_format: { type: "json_object" },
           messages: [
             {
               role: "user",
               content: [
-                {
-                  type: "text",
-                  text: "Jestes precyzyjnym kosztorysantem budowlanym. Przeanalizuj rzut techniczny i rozroznij poszczegolne rodzaje wymiarow:\n1. JEDNOSTKI: Liczby calkowite (np. 1265, 804, 540) to CENTYMETRY -> podziel je przez 100, aby uzyskac METRY (np. 12.65). Liczby z kropka/przecinkiem (np. 8.04) to METRY.\n2. ROZROZNIANIE WYMIAROW:\n- dlugosc i szerokosc: zewnetrzne wymiary obrysu obiektu w metrach.\n- powierzchniaRzutu: realna powierzchnia w m2 (jesli ksztalt jest nieregularny, odejmij wciecia/tarasy).\n- attykaMb (dla dachu plaskiego): calkowity obwod zewnetrzny murkow ogniowych po wszystkich zalamaniach w metrach.\n- scianaMb: wpisz 0 dla dachu wolnostojacego (tylko przy malym tarasie przylegajacym jednym bokiem wpisz dlugosc sciany).\n- okapyMb (dla dachu skosnego): laczna dlugosc krawedzi z rynnami w metrach.\n- kaleniceMb: laczna dlugosc grzbietow i kalenic w metrach.\n- liczbaKominow: policz wszystkie kominy, kominki wentylacyjne (np. K1, K2) i wylazy dachowe (np. EI30) oraz wpisz ich laczna powierzchnie w powKominow (np. 1.2).\n- leje: policz wpusty dachowe/attykowe (WA) i rzygacze (RP).\nZwroc wylacznie obiekt JSON: {\"typDachu\": \"dach-plaski\"|\"dach-skosny\", \"dlugosc\": number|null, \"szerokosc\": number|null, \"powierzchniaRzutu\": number|null, \"attykaMb\": number|null, \"scianaMb\": number, \"liczbaKominow\": number, \"powKominow\": number, \"leje\": number, \"katNachylenia\": number|null, \"okapyMb\": number|null, \"kaleniceMb\": number|null, \"koszeMb\": number|null}."
-                },
+                { type: "text", text: promptText },
                 { type: "image_url", image_url: { url: obraz } },
               ],
             },
           ],
         });
-
 
         const aiData = await zapytajOpenAI(apiKey, payload);
         const tekstOdpowiedzi = aiData.choices[0].message.content;
