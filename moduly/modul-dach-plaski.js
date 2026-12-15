@@ -6,6 +6,7 @@ window.MajsterModuly["dach-plaski"] = {
     const c = {
       demontazM2: zapisanyCennik.dp_demontazM2 ?? 18,
       gruntM2: zapisanyCennik.dp_gruntM2 ?? 9,
+      foliaParoM2: zapisanyCennik.dp_foliaParoM2 ?? 7,
       paroizolacjaM2: zapisanyCennik.dp_paroizolacjaM2 ?? 18,
       styropianM2: zapisanyCennik.dp_styropianM2 ?? 20,
       papaSamoprzylepnaM2: zapisanyCennik.dp_papaSamoprzylepnaM2 ?? 20,
@@ -57,7 +58,8 @@ window.MajsterModuly["dach-plaski"] = {
             <div style="color:#b4f02e; font-weight:700; font-size:12px;">ZAZNACZ WARSTWY (PTASZKI):</div>
             <label class="flex items-center gap-2"><input id="dp-rob-demontaz" type="checkbox" onchange="przeliczAktywnyModul()"> Zerwanie i utylizacja starego pokrycia</label>
             <label class="flex items-center gap-2"><input id="dp-rob-grunt" type="checkbox" checked onchange="przeliczAktywnyModul()"> Gruntowanie podłoża</label>
-            <label class="flex items-center gap-2"><input id="dp-rob-paro" type="checkbox" checked onchange="przeliczAktywnyModul()"> Papa podkładowa zgrzewalna (paroizolacja)</label>
+            <label class="flex items-center gap-2"><input id="dp-rob-folia-paro" type="checkbox" onchange="przeliczAktywnyModul()"> Paroizolacja: Folia PE + taśma butylowa</label>
+            <label class="flex items-center gap-2"><input id="dp-rob-paro" type="checkbox" checked onchange="przeliczAktywnyModul()"> Paroizolacja: Papa podkładowa zgrzewalna</label>
             <label class="flex items-center gap-2"><input id="dp-rob-styro" type="checkbox" checked onchange="przeliczAktywnyModul()"> Termoizolacja (baza + kliny spadkowe)</label>
             <label class="flex items-center gap-2"><input id="dp-odwrocony" type="checkbox" onchange="przeliczAktywnyModul()"> Układ dachu odwróconego (XPS na hydroizolacji)</label>
             <label class="flex items-center gap-2"><input id="dp-rob-samo" type="checkbox" checked onchange="przeliczAktywnyModul()"> Papa podkładowa samoprzylepna (10 m²)</label>
@@ -78,6 +80,7 @@ window.MajsterModuly["dach-plaski"] = {
           <h2>2. Twój cennik robocizny (zł)</h2>
           <div class="pole-wiersz"><span>Demontaż starej papy (zł/m²)</span><input id="c-dp-demontaz" type="number" value="${c.demontazM2}" oninput="przeliczAktywnyModul()" class="w-24"></div>
           <div class="pole-wiersz"><span>Gruntowanie (zł/m²)</span><input id="c-dp-grunt" type="number" value="${c.gruntM2}" oninput="przeliczAktywnyModul()" class="w-24"></div>
+          <div class="pole-wiersz"><span>Folia paroizolacyjna PE (zł/m²)</span><input id="c-dp-folia-paro" type="number" value="${c.foliaParoM2}" oninput="przeliczAktywnyModul()" class="w-24"></div>
           <div class="pole-wiersz"><span>Papa paroizolacja (zł/m²)</span><input id="c-dp-paro" type="number" value="${c.paroizolacjaM2}" oninput="przeliczAktywnyModul()" class="w-24"></div>
           <div class="pole-wiersz"><span>Styropian / XPS + spadki (zł/m²)</span><input id="c-dp-styro" type="number" value="${c.styropianM2}" oninput="przeliczAktywnyModul()" class="w-24"></div>
           <div class="pole-wiersz"><span>Papa samoprzylepna (zł/m²)</span><input id="c-dp-samo" type="number" value="${c.papaSamoprzylepnaM2}" oninput="przeliczAktywnyModul()" class="w-24"></div>
@@ -88,12 +91,11 @@ window.MajsterModuly["dach-plaski"] = {
           <div class="pole-wiersz"><span>Rozłożenie balastu żwiru (zł/m²)</span><input id="c-dp-zwir" type="number" value="${c.balastZwirM2}" oninput="przeliczAktywnyModul()" class="w-24"></div>
           <div class="pole-wiersz"><span>Płyty na wspornikach (zł/m²)</span><input id="c-dp-wsporniki" type="number" value="${c.tarasWspornikiM2}" oninput="przeliczAktywnyModul()" class="w-24"></div>
           <div class="pole-wiersz"><span>Dach zielony komplet (zł/m²)</span><input id="c-dp-zielony" type="number" value="${c.dachZielonyM2}" oninput="przeliczAktywnyModul()" class="w-24"></div>
-          <div class="pole-wiersz"><span>Attyka ocieplenie + izolacja (zł/mb)</span><input id="c-dp-attyka" type="number" value="${c.attykaMb}" oninput="przeliczAktywnyModul()" class="w-24"></div>
-          <div class="pole-wiersz"><span>Obróbka blacharska czapki (zł/mb)</span><input id="c-dp-blacha-attyka" type="number" value="${c.blachaAttykaMb}" oninput="przeliczAktywnyModul()" class="w-24"></div>
   pobierzAktualnyCennik() {
     return {
       dp_demontazM2: Number(document.getElementById("c-dp-demontaz").value),
       dp_gruntM2: Number(document.getElementById("c-dp-grunt").value),
+      dp_foliaParoM2: Number(document.getElementById("c-dp-folia-paro").value),
       dp_paroizolacjaM2: Number(document.getElementById("c-dp-paro").value),
       dp_styropianM2: Number(document.getElementById("c-dp-styro").value),
       dp_papaSamoprzylepnaM2: Number(document.getElementById("c-dp-samo").value),
@@ -128,6 +130,7 @@ window.MajsterModuly["dach-plaski"] = {
 
     const robDemontaz = document.getElementById("dp-rob-demontaz").checked;
     const robGrunt = document.getElementById("dp-rob-grunt").checked;
+    const robFoliaParo = document.getElementById("dp-rob-folia-paro").checked;
     const robParo = document.getElementById("dp-rob-paro").checked;
     const robStyro = document.getElementById("dp-rob-styro").checked;
     const odwrocony = document.getElementById("dp-odwrocony").checked;
@@ -158,6 +161,11 @@ window.MajsterModuly["dach-plaski"] = {
     if (robGrunt) {
       pozycjeRobocizny.push({ nazwa: "Gruntowanie podloza", ilosc: powNetto, jednostka: "m²", stawka: c.dp_gruntM2, wartosc: Number((powNetto * c.dp_gruntM2).toFixed(2)) });
       materialy.push({ nazwa: "Grunt bitumiczny / systemowy (wiadro 10 kg)", ilosc: Math.max(1, Math.ceil(((powNetto + powWywiniec) * 0.25) / 10)), jednostka: "wiadro" });
+    }
+    if (robFoliaParo) {
+      pozycjeRobocizny.push({ nazwa: "Folia paroizolacyjna PE + klejenie zakladow", ilosc: powNetto, jednostka: "m²", stawka: c.dp_foliaParoM2, wartosc: Number((powNetto * c.dp_foliaParoM2).toFixed(2)) });
+      materialy.push({ nazwa: "Folia paroizolacyjna PE 0,2/0,3 mm (rolka 50 m² + 15% zaklady)", ilosc: Math.ceil(((powNetto + powWywiniec) * 1.15) / 50), jednostka: "rolka" });
+      materialy.push({ nazwa: "Tasma butylowa / aluminiowa do paroizolacji (rolka 25 mb)", ilosc: Math.max(1, Math.ceil((powNetto * 0.6) / 25)), jednostka: "rolka" });
     }
     if (robParo) {
       pozycjeRobocizny.push({ nazwa: "Papa podkladowa zgrzewalna (paroizolacja)", ilosc: powNetto, jednostka: "m²", stawka: c.dp_paroizolacjaM2, wartosc: Number((powNetto * c.dp_paroizolacjaM2).toFixed(2)) });
@@ -211,9 +219,3 @@ window.MajsterModuly["dach-plaski"] = {
       materialy.push({ nazwa: "Wsporniki tarasowe regulowane (~4,5 szt./m²)", ilosc: Math.ceil(powNetto * 4.5), jednostka: "szt." });
     }
     if (robZielony) {
-      pozycjeRobocizny.push({ nazwa: "Wykonanie dachu zielonego (substrat + rozchodnik)", ilosc: powNetto, jednostka: "m²", stawka: c.dp_dachZielonyM2, wartosc: Number((powNetto * c.dp_dachZielonyM2).toFixed(2)) });
-      materialy.push({ nazwa: "Mata drenazowo-retencyjna + geowloknina filtracyjna", ilosc: Number((powNetto * 1.12).toFixed(2)), jednostka: "m²" });
-      materialy.push({ nazwa: "Substrat ekstensywny (warstwa 8 cm + 15% osiadania)", ilosc: Number((powNetto * 0.08 * 1.15).toFixed(2)), jednostka: "m³" });
-      materialy.push({ nazwa: "Maty wegetacyjne z rozchodnika (+5% zapasu)", ilosc: Number((powNetto * 1.05).toFixed(2)), jednostka: "m²" });
-    }
-    if (robAttyka && attykaMb > 0) {
