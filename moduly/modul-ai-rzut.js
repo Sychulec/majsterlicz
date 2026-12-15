@@ -10,7 +10,7 @@ window.MajsterAI = {
       <div class="grid grid-cols-2" style="align-items:center;">
         <div>
           <input id="ai-plik-rzut" type="file" accept="image/*" onchange="window.MajsterAI.pokazPodglad(event)" style="background:#0a0a0a; padding:8px; border-radius:10px; border:1px dashed #b4f02e; width:100%;" />
-          <p style="font-size:11px; margin-top:6px;">Wgraj zdjęcie rzutu dachu lub tarasu z telefonu. AI odczyta wymiary i wpisze je do kalkulatora.</p>
+          <p style="font-size:11px; margin-top:6px;">Wgraj zdjęcie rzutu dachu, elewacji lub mieszkania. AI odczyta wymiary i wpisze je do kalkulatora.</p>
         </div>
         <div style="display:flex; flex-direction:column; gap:8px;">
           <button id="btn-ai-analizuj" onclick="window.MajsterAI.analizujRzutAI()" class="bg-lime-400" disabled style="opacity:0.5;">
@@ -49,6 +49,13 @@ window.MajsterAI = {
     reader.readAsDataURL(plik);
   },
 
+  ustawPole(id, wartosc) {
+    const el = document.getElementById(id);
+    if (el && wartosc !== undefined && wartosc !== null) {
+      el.value = wartosc;
+    }
+  },
+
   async analizujRzutAI() {
     if (!this.obrazBase64) return;
     if (StanAplikacji.kredyty <= 0) {
@@ -78,42 +85,68 @@ window.MajsterAI = {
       localStorage.setItem("majsterlicz_kredyty_v1", StanAplikacji.kredyty);
       odswiezSaldoUI();
 
-      // Bezpiecznik: zamiana cm na metry
+      // Bezpiecznik zamiany cm na metry
       if (dane.dlugosc && dane.dlugosc > 100) dane.dlugosc = Number((dane.dlugosc / 100).toFixed(2));
       if (dane.szerokosc && dane.szerokosc > 100) dane.szerokosc = Number((dane.szerokosc / 100).toFixed(2));
       if (dane.attykaMb && dane.attykaMb > 250) dane.attykaMb = Number((dane.attykaMb / 100).toFixed(2));
       if (dane.okapyMb && dane.okapyMb > 250) dane.okapyMb = Number((dane.okapyMb / 100).toFixed(2));
 
-      if (dane.typDachu && window.MajsterModuly[dane.typDachu]) {
-        wybierzModul(dane.typDachu);
+      const celModul = dane.modul || dane.typDachu;
+      if (celModul && window.MajsterModuly[celModul]) {
+        wybierzModul(celModul);
       }
 
-      if (StanAplikacji.aktywnyModulId === "dach-plaski") {
-        // Zerujemy stare dane z przykładu tarasu
-        document.getElementById("dp-attyka-mb").value = dane.attykaMb ?? 0;
-        document.getElementById("dp-sciana-mb").value = dane.scianaMb ?? 0;
-        document.getElementById("dp-komin-szt").value = dane.liczbaKominow ?? 0;
-        document.getElementById("dp-komin-m2").value = dane.powKominow ?? 0;
-        document.getElementById("dp-leje").value = dane.leje ?? 1;
+      const id = StanAplikacji.aktywnyModulId;
 
+      if (id === "dach-plaski") {
         let dl = dane.dlugosc || 0;
         let sz = dane.szerokosc || 0;
-        // Jeśli kształt jest nieregularny i AI podało powierzchnię rzutu, dopasowujemy zastępczą szerokość
         if (dane.powierzchniaRzutu && dl > 0) {
           sz = Number((dane.powierzchniaRzutu / dl).toFixed(2));
         }
-        if (dl > 0) document.getElementById("dp-dl").value = dl;
-        if (sz > 0) document.getElementById("dp-sz").value = sz;
-      } else if (StanAplikacji.aktywnyModulId === "dach-skosny") {
-        if (dane.powierzchniaRzutu) document.getElementById("ds-rzut-m2").value = dane.powierzchniaRzutu;
+        if (dl > 0) this.ustawPole("u-w-dach-plaski-dl", dl);
+        if (sz > 0) this.ustawPole("u-w-dach-plaski-sz", sz);
+        this.ustawPole("u-w-dach-plaski-attyka", dane.attykaMb ?? 0);
+        this.ustawPole("u-w-dach-plaski-sciana", dane.scianaMb ?? 0);
+        this.ustawPole("u-w-dach-plaski-kominy", dane.liczbaKominow ?? 0);
+        this.ustawPole("u-w-dach-plaski-kominM2", dane.powKominow ?? 0);
+        this.ustawPole("u-w-dach-plaski-leje", dane.leje ?? 1);
+      } else if (id === "dach-skosny") {
+        if (dane.powierzchniaRzutu) this.ustawPole("u-w-dach-skosny-rzut", dane.powierzchniaRzutu);
         if (dane.katNachylenia) {
-          document.getElementById("ds-kat").value = dane.katNachylenia;
-          document.getElementById("ds-kat-txt").textContent = dane.katNachylenia + "°";
+          this.ustawPole("u-s-dach-skosny-kat", dane.katNachylenia);
+          const txt = document.getElementById("u-stxt-dach-skosny-kat");
+          if (txt) txt.textContent = dane.katNachylenia + "°";
         }
-        document.getElementById("ds-okapy-mb").value = dane.okapyMb ?? 0;
-        document.getElementById("ds-kalenice-mb").value = dane.kaleniceMb ?? 0;
-        document.getElementById("ds-kosze-mb").value = dane.koszeMb ?? 0;
-        document.getElementById("ds-kominy").value = dane.liczbaKominow ?? 0;
+        this.ustawPole("u-w-dach-skosny-okapy", dane.okapyMb ?? 0);
+        this.ustawPole("u-w-dach-skosny-kalenice", dane.kaleniceMb ?? 0);
+        this.ustawPole("u-w-dach-skosny-kosze", dane.koszeMb ?? 0);
+        this.ustawPole("u-w-dach-skosny-kominy", dane.liczbaKominow ?? 0);
+      } else if (id === "elewacje") {
+        if (dane.scianyM2) this.ustawPole("u-w-elewacje-sciany", dane.scianyM2);
+        this.ustawPole("u-w-elewacje-okna", dane.oknaM2 ?? 0);
+        this.ustawPole("u-w-elewacje-glify", dane.glifyMb ?? 0);
+        this.ustawPole("u-w-elewacje-narozniki", dane.naroznikiMb ?? 0);
+        this.ustawPole("u-w-elewacje-start", dane.startMb ?? 0);
+        this.ustawPole("u-w-elewacje-cokol", dane.cokolM2 ?? 0);
+        this.ustawPole("u-w-elewacje-parapety", dane.parapetyMb ?? 0);
+        this.ustawPole("u-w-elewacje-lamele", dane.lameleM2 ?? 0);
+        if (dane.gruboscStyroCm) {
+          this.ustawPole("u-s-elewacje-styro", dane.gruboscStyroCm);
+          const txt = document.getElementById("u-stxt-elewacje-styro");
+          if (txt) txt.textContent = dane.gruboscStyroCm + " cm";
+        }
+      } else if (id === "wykonczenia") {
+        if (dane.powierzchniaPokojuM2) {
+          this.ustawPole("u-w-wykonczenia-gkSufit", dane.powierzchniaPokojuM2);
+          this.ustawPole("u-w-wykonczenia-panele", dane.powierzchniaPokojuM2);
+        }
+        if (dane.obwodPokojuMb) this.ustawPole("u-w-wykonczenia-listwy", dane.obwodPokojuMb);
+      } else if (id === "budowa") {
+        if (dane.lawyMb) this.ustawPole("u-w-budowa-lawy", dane.lawyMb);
+        if (dane.scianyM2) this.ustawPole("u-w-budowa-nosne", dane.scianyM2);
+        if (dane.oknaM2) this.ustawPole("u-w-budowa-otwory", dane.oknaM2);
+        if (dane.powierzchniaRzutu) this.ustawPole("u-w-budowa-strop", dane.powierzchniaRzutu);
       }
 
       przeliczAktywnyModul();
