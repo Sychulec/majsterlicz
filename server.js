@@ -75,7 +75,8 @@ const server = http.createServer(async (req, res) => {
               content: [
                 {
                   type: "text",
-                  text: "Przeanalizuj ten rzut budowlany (taras, dach plaski lub dach skosny). Zwroc wylacznie poprawny obiekt JSON z liczbami (jesli czegos nie widac, wpisz null): {\"dlugosc\": number|null, \"szerokosc\": number|null, \"powierzchniaRzutu\": number|null, \"attykaMb\": number|null, \"scianaMb\": number|null, \"leje\": number|null, \"katNachylenia\": number|null, \"okapyMb\": number|null, \"kaleniceMb\": number|null, \"koszeMb\": number|null}.",
+                                    text: "Przeanalizuj ten rzut budowlany lub projekt. Zwroc wylacznie poprawny obiekt JSON z liczbami (jesli czegos nie widac, wpisz null): {\"dlugosc\": number|null, \"szerokosc\": number|null, \"powierzchniaRzutu\": number|null, \"attykaMb\": number|null, \"scianaMb\": number|null, \"leje\": number|null, \"katNachylenia\": number|null, \"okapyMb\": number|null, \"kaleniceMb\": number|null, \"koszeMb\": number|null, \"scianyM2\": number|null, \"oknaM2\": number|null, \"glifyMb\": number|null, \"powierzchniaPokojuM2\": number|null, \"obwodPokojuMb\": number|null, \"lawyMb\": number|null}.",
+
                 },
                 { type: "image_url", image_url: { url: obraz } },
               ],
