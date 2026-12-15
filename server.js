@@ -66,19 +66,15 @@ const server = http.createServer(async (req, res) => {
           return res.end(JSON.stringify({ error: "Brak klucza OPENAI_API_KEY na Railway" }));
         }
 
-        const promptText =
-          "Jestes precyzyjnym kosztorysantem budowlanym. Przeanalizuj rzut techniczny i rozroznij poszczegolne rodzaje wymiarow: " +
-          "1. JEDNOSTKI: Liczby calkowite (np. 1265, 804, 540) to CENTYMETRY -> podziel je przez 100, aby uzyskac METRY (np. 12.65). Liczby z kropka/przecinkiem (np. 8.04) to METRY. " +
-          "2. ROZROZNIANIE WYMIAROW: " +
-          "- dlugosc i szerokosc: zewnetrzne wymiary obrysu obiektu w metrach. " +
-          "- powierzchniaRzutu: realna powierzchnia w m2 (jesli ksztalt jest nieregularny, odejmij wciecia/tarasy). " +
-          "- attykaMb (dla dachu plaskiego): calkowity obwod zewnetrzny murkow ogniowych po wszystkich zalamaniach w metrach. " +
-          "- scianaMb: wpisz 0 dla dachu wolnostojacego (tylko przy malym tarasie przylegajacym jednym bokiem wpisz dlugosc sciany). " +
-          "- okapyMb (dla dachu skosnego): laczna dlugosc krawedzi z rynnami w metrach. " +
-          "- kaleniceMb: laczna dlugosc grzbietow i kalenic w metrach. " +
-          "- liczbaKominow: policz wszystkie kominy, kominki wentylacyjne (np. K1, K2) i wylazy dachowe (np. EI30) oraz wpisz ich laczna powierzchnie w powKominow (np. 1.2). " +
-          "- leje: policz wpusty dachowe/attykowe (WA) i rzygacze (RP). " +
-          'Zwroc wylacznie obiekt JSON: {"typDachu": "dach-plaski"|"dach-skosny", "dlugosc": number|null, "szerokosc": number|null, "powierzchniaRzutu": number|null, "attykaMb": number|null, "scianaMb": number, "liczbaKominow": number, "powKominow": number, "leje": number, "katNachylenia": number|null, "okapyMb": number|null, "kaleniceMb": number|null, "koszeMb": number|null}.';
+                const promptText =
+          "Jestes precyzyjnym kosztorysantem budowlanym. Przeanalizuj rzut lub projekt techniczny. " +
+          "1. JEDNOSTKI: Liczby calkowite (np. 1265, 804, 540) to CENTYMETRY -> podziel przez 100, aby uzyskac METRY (np. 12.65). Liczby z kropka/przecinkiem (np. 12.00, 3.00) to METRY. " +
+          "2. ROZPOZNAJ DZIAL ('modul'): 'dach-plaski', 'dach-skosny', 'elewacje', 'wykonczenia' lub 'budowa'. " +
+          "3. DLA DACHOW: podaj dlugosc, szerokosc, powierzchniaRzutu (m2), attykaMb, scianaMb (0 dla wolnostojacego), liczbaKominow, powKominow, leje, katNachylenia, okapyMb, kaleniceMb, koszeMb. " +
+          "4. DLA ELEWACJI: policz scianyM2 (obwod * wysokosc sciany + ewentualne trojkaty szczytow, BEZ cokolu), oknaM2 (suma okien i drzwi), glifyMb (obwod wszystkich okien i drzwi), naroznikiMb, startMb (obwod budynku), cokolM2 (obwod * wys. cokolu), parapetyMb (szerokosci wszystkich okien), gruboscStyroCm. " +
+          "5. DLA WYKONCZEN / BUDOWY: podaj powierzchniaPokojuM2, obwodPokojuMb, lawyMb. " +
+          'Zwroc wylacznie JSON: {"modul": "dach-plaski"|"dach-skosny"|"elewacje"|"wykonczenia"|"budowa", "dlugosc": number|null, "szerokosc": number|null, "powierzchniaRzutu": number|null, "attykaMb": number|null, "scianaMb": number, "liczbaKominow": number, "powKominow": number, "leje": number, "katNachylenia": number|null, "okapyMb": number|null, "kaleniceMb": number|null, "koszeMb": number|null, "scianyM2": number|null, "oknaM2": number|null, "glifyMb": number|null, "naroznikiMb": number|null, "startMb": number|null, "cokolM2": number|null, "parapetyMb": number|null, "gruboscStyroCm": number|null, "powierzchniaPokojuM2": number|null, "obwodPokojuMb": number|null, "lawyMb": number|null}.';
+
 
         const payload = JSON.stringify({
           model: "gpt-4o",
