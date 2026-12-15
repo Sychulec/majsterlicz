@@ -91,6 +91,16 @@ window.MajsterModuly["dach-plaski"] = {
           <div class="pole-wiersz"><span>Rozłożenie balastu żwiru (zł/m²)</span><input id="c-dp-zwir" type="number" value="${c.balastZwirM2}" oninput="przeliczAktywnyModul()" class="w-24"></div>
           <div class="pole-wiersz"><span>Płyty na wspornikach (zł/m²)</span><input id="c-dp-wsporniki" type="number" value="${c.tarasWspornikiM2}" oninput="przeliczAktywnyModul()" class="w-24"></div>
           <div class="pole-wiersz"><span>Dach zielony komplet (zł/m²)</span><input id="c-dp-zielony" type="number" value="${c.dachZielonyM2}" oninput="przeliczAktywnyModul()" class="w-24"></div>
+          <div class="pole-wiersz"><span>Attyka ocieplenie + izolacja (zł/mb)</span><input id="c-dp-attyka" type="number" value="${c.attykaMb}" oninput="przeliczAktywnyModul()" class="w-24"></div>
+          <div class="pole-wiersz"><span>Obróbka blacharska czapki (zł/mb)</span><input id="c-dp-blacha-attyka" type="number" value="${c.blachaAttykaMb}" oninput="przeliczAktywnyModul()" class="w-24"></div>
+          <div class="pole-wiersz"><span>Wywinięcie na ścianę (zł/mb)</span><input id="c-dp-sciana" type="number" value="${c.scianaMb}" oninput="przeliczAktywnyModul()" class="w-24"></div>
+          <div class="pole-wiersz"><span>Obróbka komina / wyłazu (zł/szt.)</span><input id="c-dp-komin" type="number" value="${c.kominSzt}" oninput="przeliczAktywnyModul()" class="w-24"></div>
+          <div class="pole-wiersz"><span>Montaż wpustu / rzygacza (zł/szt.)</span><input id="c-dp-lej" type="number" value="${c.lejSzt}" oninput="przeliczAktywnyModul()" class="w-24"></div>
+        </section>
+      </div>
+    `;
+  },
+
   pobierzAktualnyCennik() {
     return {
       dp_demontazM2: Number(document.getElementById("c-dp-demontaz").value),
@@ -219,3 +229,34 @@ window.MajsterModuly["dach-plaski"] = {
       materialy.push({ nazwa: "Wsporniki tarasowe regulowane (~4,5 szt./m²)", ilosc: Math.ceil(powNetto * 4.5), jednostka: "szt." });
     }
     if (robZielony) {
+      pozycjeRobocizny.push({ nazwa: "Wykonanie dachu zielonego (substrat + rozchodnik)", ilosc: powNetto, jednostka: "m²", stawka: c.dp_dachZielonyM2, wartosc: Number((powNetto * c.dp_dachZielonyM2).toFixed(2)) });
+      materialy.push({ nazwa: "Mata drenazowo-retencyjna + geowloknina filtracyjna", ilosc: Number((powNetto * 1.12).toFixed(2)), jednostka: "m²" });
+      materialy.push({ nazwa: "Substrat ekstensywny (warstwa 8 cm + 15% osiadania)", ilosc: Number((powNetto * 0.08 * 1.15).toFixed(2)), jednostka: "m³" });
+      materialy.push({ nazwa: "Maty wegetacyjne z rozchodnika (+5% zapasu)", ilosc: Number((powNetto * 1.05).toFixed(2)), jednostka: "m²" });
+    }
+    if (robAttyka && attykaMb > 0) {
+      pozycjeRobocizny.push({ nazwa: "Ocieplenie i obrobka pionowa attyk", ilosc: attykaMb, jednostka: "mb", stawka: c.dp_attykaMb, wartosc: Number((attykaMb * c.dp_attykaMb).toFixed(2)) });
+      materialy.push({ nazwa: "Styropian / XPS na attyke 10 cm (paczka 0,3 m³)", ilosc: Math.ceil((attykaMb * wysAttyka * 0.1 * 1.08) / 0.3), jednostka: "paczka" });
+    }
+    if (robBlachaAttyka && attykaMb > 0) {
+      pozycjeRobocizny.push({ nazwa: "Obrobka blacharska czapek attyk", ilosc: attykaMb, jednostka: "mb", stawka: c.dp_blachaAttykaMb, wartosc: Number((attykaMb * c.dp_blachaAttykaMb).toFixed(2)) });
+      materialy.push({ nazwa: "Obrobka blacharska attyki (pasy 2 mb + 10% zaklad)", ilosc: Math.ceil((attykaMb * 1.1) / 2), jednostka: "szt." });
+    }
+    if (scianaMb > 0) {
+      pozycjeRobocizny.push({ nazwa: "Wywinięcie izolacji na sciane budynku", ilosc: scianaMb, jednostka: "mb", stawka: c.dp_scianaMb, wartosc: Number((scianaMb * c.dp_scianaMb).toFixed(2)) });
+    }
+    if (kominSzt > 0) {
+      pozycjeRobocizny.push({ nazwa: "Obrobka kominow / wylazow dachowych", ilosc: kominSzt, jednostka: "szt.", stawka: c.dp_kominSzt, wartosc: Number((kominSzt * c.dp_kominSzt).toFixed(2)) });
+    }
+    if (leje > 0) {
+      pozycjeRobocizny.push({ nazwa: "Montaz wpustow / lejow / rzygaczy", ilosc: leje, jednostka: "szt.", stawka: c.dp_lejSzt, wartosc: Number((leje * c.dp_lejSzt).toFixed(2)) });
+      materialy.push({ nazwa: "Wpust dachowy / attykowy / rzygacz z kolnierzem", ilosc: leje, jednostka: "szt." });
+    }
+
+    return {
+      opisObiektu: "Dach plaski / Taras " + dl + "m x " + sz + "m (" + powNetto + " m² netto)",
+      pozycjeRobocizny: pozycjeRobocizny,
+      materialy: materialy,
+    };
+  },
+};
