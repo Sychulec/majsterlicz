@@ -63,18 +63,18 @@ window.MajsterSamouczek = {
     `,
   },
 
-  inicjalizuj() {
+    inicjalizuj() {
     const aiStatus = document.getElementById("ai-status");
     if (!aiStatus) return;
 
     const kontener = aiStatus.closest("section");
     const pasek = document.createElement("div");
-    pasek.style.marginTop = "8px";
+    pasek.style.marginTop = "12px";
     pasek.innerHTML = `
-      <button type="button" onclick="window.MajsterSamouczek.przelacz()" style="padding:5px 10px; font-size:11px; background:#1b1f26; color:#b4f02e; border:1px solid #333;">
+      <button type="button" onclick="window.MajsterSamouczek.przelacz()" style="padding:10px 14px; font-size:13px; background:#1b1f26; color:#b4f02e; border:1px solid #b4f02e; width:100%;">
         ❓ Jak narysować szkic odręczny dla tego działu?
       </button>
-      <div id="box-samouczek-ai" class="hidden" style="margin-top:8px; padding:10px; background:#0a0a0a; border:1px solid #2a2f37; border-radius:10px; font-size:11px; line-height:1.55; color:#d1d5db;"></div>
+      <div id="box-samouczek-ai" class="hidden" style="margin-top:10px; padding:14px; background:#0a0a0a; border:1px solid #b4f02e; border-radius:14px; font-size:14px; line-height:1.65; color:#e5e7eb;"></div>
     `;
     kontener.appendChild(pasek);
     this.odswiez();
@@ -82,7 +82,14 @@ window.MajsterSamouczek = {
 
   przelacz() {
     this.odswiez();
-    document.getElementById("box-samouczek-ai").classList.toggle("hidden");
+    const box = document.getElementById("box-samouczek-ai");
+    box.classList.toggle("hidden");
+    box.querySelectorAll("pre").forEach((el) => {
+      el.style.fontSize = "13px";
+      el.style.padding = "12px";
+      el.style.color = "#ffffff";
+      el.style.lineHeight = "1.4";
+    });
   },
 
   odswiez() {
@@ -90,8 +97,15 @@ window.MajsterSamouczek = {
     if (!box) return;
     const dzial = StanAplikacji.aktywnyModulId || "dach-plaski";
     box.innerHTML = this.teksty[dzial] || this.teksty["dach-plaski"];
+    box.querySelectorAll("pre").forEach((el) => {
+      el.style.fontSize = "13px";
+      el.style.padding = "12px";
+      el.style.color = "#ffffff";
+      el.style.lineHeight = "1.4";
+    });
   },
 };
+
 
 window.addEventListener("DOMContentLoaded", () => {
   setTimeout(() => {
