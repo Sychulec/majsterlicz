@@ -5,18 +5,18 @@ window.MajsterAI = {
     sekcja.innerHTML = `
       <div class="flex justify-between items-center">
         <h3 style="margin:0; border:0;">📷 Wgraj rzut projektu (Zdjęcie / PDF zrzut)</h3>
-        <span style="font-size:12px; color:#a3e635;">Odczyt AI + Podgląd</span>
+        <span style="font-size:12px; color:#b4f02e;">Odczyt AI + Podgląd</span>
       </div>
       <div class="grid grid-cols-2" style="align-items:center;">
         <div>
-          <input id="ai-plik-rzut" type="file" accept="image/*" onchange="window.MajsterAI.pokazPodglad(event)" style="background:#0a0a0a; padding:8px; border-radius:10px; border:1px dashed #a3e635; width:100%;" />
+          <input id="ai-plik-rzut" type="file" accept="image/*" onchange="window.MajsterAI.pokazPodglad(event)" style="background:#0a0a0a; padding:8px; border-radius:10px; border:1px dashed #b4f02e; width:100%;" />
           <p style="font-size:11px; margin-top:6px;">Wgraj zdjęcie rzutu dachu lub tarasu z telefonu. AI odczyta wymiary i wpisze je do kalkulatora.</p>
         </div>
         <div style="display:flex; flex-direction:column; gap:8px;">
           <button id="btn-ai-analizuj" onclick="window.MajsterAI.analizujRzutAI()" class="bg-lime-400" disabled style="opacity:0.5;">
             Odczytaj wymiary z rzutu przez AI (1 kredyt)
           </button>
-          <span id="ai-status" style="font-size:12px; color:#a3e635;"></span>
+          <span id="ai-status" style="font-size:12px; color:#b4f02e;"></span>
         </div>
       </div>
       <div id="ai-podglad-kontener" class="hidden" style="margin-top:10px; text-align:center;">
@@ -78,21 +78,42 @@ window.MajsterAI = {
       localStorage.setItem("majsterlicz_kredyty_v1", StanAplikacji.kredyty);
       odswiezSaldoUI();
 
+      // Bezpiecznik: zamiana cm na metry
+      if (dane.dlugosc && dane.dlugosc > 100) dane.dlugosc = Number((dane.dlugosc / 100).toFixed(2));
+      if (dane.szerokosc && dane.szerokosc > 100) dane.szerokosc = Number((dane.szerokosc / 100).toFixed(2));
+      if (dane.attykaMb && dane.attykaMb > 250) dane.attykaMb = Number((dane.attykaMb / 100).toFixed(2));
+      if (dane.okapyMb && dane.okapyMb > 250) dane.okapyMb = Number((dane.okapyMb / 100).toFixed(2));
+
+      if (dane.typDachu && window.MajsterModuly[dane.typDachu]) {
+        wybierzModul(dane.typDachu);
+      }
+
       if (StanAplikacji.aktywnyModulId === "dach-plaski") {
-        if (dane.dlugosc) document.getElementById("dp-dl").value = dane.dlugosc;
-        if (dane.szerokosc) document.getElementById("dp-sz").value = dane.szerokosc;
-        if (dane.attykaMb) document.getElementById("dp-attyka-mb").value = dane.attykaMb;
-        if (dane.scianaMb) document.getElementById("dp-sciana-mb").value = dane.scianaMb;
-        if (dane.leje) document.getElementById("dp-leje").value = dane.leje;
+        // Zerujemy stare dane z przykładu tarasu
+        document.getElementById("dp-attyka-mb").value = dane.attykaMb ?? 0;
+        document.getElementById("dp-sciana-mb").value = dane.scianaMb ?? 0;
+        document.getElementById("dp-komin-szt").value = dane.liczbaKominow ?? 0;
+        document.getElementById("dp-komin-m2").value = dane.powKominow ?? 0;
+        document.getElementById("dp-leje").value = dane.leje ?? 1;
+
+        let dl = dane.dlugosc || 0;
+        let sz = dane.szerokosc || 0;
+        // Jeśli kształt jest nieregularny i AI podało powierzchnię rzutu, dopasowujemy zastępczą szerokość
+        if (dane.powierzchniaRzutu && dl > 0) {
+          sz = Number((dane.powierzchniaRzutu / dl).toFixed(2));
+        }
+        if (dl > 0) document.getElementById("dp-dl").value = dl;
+        if (sz > 0) document.getElementById("dp-sz").value = sz;
       } else if (StanAplikacji.aktywnyModulId === "dach-skosny") {
         if (dane.powierzchniaRzutu) document.getElementById("ds-rzut-m2").value = dane.powierzchniaRzutu;
         if (dane.katNachylenia) {
           document.getElementById("ds-kat").value = dane.katNachylenia;
           document.getElementById("ds-kat-txt").textContent = dane.katNachylenia + "°";
         }
-        if (dane.okapyMb) document.getElementById("ds-okapy-mb").value = dane.okapyMb;
-        if (dane.kaleniceMb) document.getElementById("ds-kalenice-mb").value = dane.kaleniceMb;
-        if (dane.koszeMb) document.getElementById("ds-kosze-mb").value = dane.koszeMb;
+        document.getElementById("ds-okapy-mb").value = dane.okapyMb ?? 0;
+        document.getElementById("ds-kalenice-mb").value = dane.kaleniceMb ?? 0;
+        document.getElementById("ds-kosze-mb").value = dane.koszeMb ?? 0;
+        document.getElementById("ds-kominy").value = dane.liczbaKominow ?? 0;
       }
 
       przeliczAktywnyModul();
